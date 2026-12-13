@@ -1,0 +1,52 @@
+{
+  "name": "viola-ui-free",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free Next.js + Tailwind CSS v4 starter for fintech and AI apps: a portfolio dashboard and AI copilot, light and dark, built on one dataset. The free version of Viola UI Code.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "reconcile": "tsx scripts/reconcile.ts",
+    "spacing": "node scripts/spacing-scan.mjs"
+  },
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "geist": "^1.9.2",
+    "lucide-react": "^1.85.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kseniyasavitsina-hub/viola-ui-free"
+  },
+  "homepage": "https://violaui.com",
+  "keywords": [
+    "fintech",
+    "dashboard",
+    "nextjs",
+    "tailwindcss",
+    "react",
+    "ui-kit",
+    "design-system",
+    "ai",
+    "copilot",
+    "portfolio"
+  ]
+}

@@ -1,0 +1,46 @@
+@import "tailwindcss";
+@import "../tokens/tailwind.v4.css";
+
+/* Optional: rebrand by importing theme.css after the tokens.
+   With next/font, set --brand-font: var(--font-geist-sans) (or your font's variable) in theme.css. */
+/* @import "../tokens/theme.css"; */
+
+/* Geist is loaded with next/font, which gives the font a generated family name.
+   Point the kit's font token at it. */
+:root {
+  --font-family: var(--font-geist-sans), "Geist", system-ui, sans-serif;
+}
+
+html {
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-family);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Scrollbars in the kit's light grey: a thin border/default thumb that darkens to border/control on hover.
+   Follows dark mode through the tokens. */
+@layer base {
+/* Scrollbars elsewhere: thin and light grey (border/default), darker on hover. In the base layer, so a
+   utility such as ScrollArea's [scrollbar-width:none] wins (otherwise its native bar would take width). The dashboard columns use
+   <ScrollArea>, an overlay bar that only shows while scrolling (components/viola/scroll-area.tsx). */
+* { scrollbar-width: thin; scrollbar-color: var(--border-default) transparent; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border-default); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: var(--border-control); background-clip: content-box; }
+/* Hand pointer on everything clickable (Tailwind v4 resets buttons to the arrow). Disabled controls show not-allowed. */
+button:not(:disabled), [role="button"]:not([aria-disabled="true"]), [role="menuitem"]:not([aria-disabled="true"]), [role="option"]:not([aria-disabled="true"]),
+[role="tab"], [role="switch"], [role="checkbox"], [role="radio"], a[href], summary, select, label[for], input[type="checkbox"], input[type="radio"] { cursor: pointer; }
+:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+}
+
+/* Account variant (demo states): hide the page until the shell has switched the dataset, so a "New customer" reload
+   never flashes the funded account's figures. */
+html[data-variant]:not([data-variant-ready]) body { visibility: hidden; }
+
+/* Banners above the page (connection lost, account verification): pages that fill the screen lose the banners'
+   measured height (--banner-h, set by the shell) so nothing scrolls twice. */
+@media (min-width: 768px) {
+  body[data-banner] main [class*="md:h-dvh"] { height: calc(100dvh - var(--banner-h, 0px)); }
+}

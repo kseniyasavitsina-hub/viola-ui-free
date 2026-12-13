@@ -1,0 +1,73 @@
+/*
+  Viola UI — theme.css
+  Rebrand Viola UI by changing the four values in the first block. Nothing else.
+
+  How to use
+  - Import this file AFTER tokens.css (and after tailwind.v4.css in Tailwind v4).
+  - Leave it out to keep the exact Viola UI values from the Figma kit.
+
+  What it changes
+  - The accent and everything derived from it: hover, active, subtle fill,
+    border, links and the allocation donut, in Light and Dark.
+  - The radius scale and the font.
+
+  What it never changes
+  - Profit and loss colours (semantic/positive, semantic/negative), error,
+    warning, candlesticks and neutrals. Those carry meaning, not brand.
+
+  Check before you ship
+  - Primary buttons put white text (text/on-accent) on your brand colour.
+    Aim for about 4.5:1 contrast with white for --brand and 3:1 for
+    --brand-dark, as Viola's own accents do.
+  - Don't pick a green or red brand. Green and red mean money moved.
+*/
+
+:root {
+  --brand: #6366f1;        /* Accent in Light mode */
+  --brand-dark: #818cf8;   /* Accent in Dark mode: usually a lighter step of --brand */
+  --radius-scale: 1;       /* 0 = square, 1 = Viola, 1.5 = rounder */
+  --brand-font: 'Geist';   /* Load the font yourself, e.g. with next/font */
+}
+
+/* ─────────────── Derived values. No need to edit below this line. ─────────────── */
+
+:root {
+  --font-family: var(--brand-font), system-ui, sans-serif;
+
+  --radius-xs: calc(4px * var(--radius-scale));
+  --radius-sm: calc(6px * var(--radius-scale));
+  --radius-md: calc(8px * var(--radius-scale));
+  --radius-lg: calc(10px * var(--radius-scale));
+  --radius-xl: calc(12px * var(--radius-scale));
+
+  --accent-primary: var(--brand);
+  --accent-primary-hover: color-mix(in oklab, var(--brand), black 8%);
+  --accent-primary-active: color-mix(in oklab, var(--brand), black 15%);
+  --accent-primary-subtle: color-mix(in oklab, var(--brand) 8%, white);
+  --accent-primary-border: color-mix(in oklab, var(--brand) 32%, white);
+
+  --chart-donut-1: var(--brand);
+  --chart-donut-2: color-mix(in oklab, var(--brand) 75%, white);
+  --chart-donut-3: color-mix(in oklab, var(--brand) 52%, white);
+  --chart-donut-4: color-mix(in oklab, var(--brand) 32%, white);
+}
+
+.dark {
+  --accent-primary: var(--brand-dark);
+  --accent-primary-hover: color-mix(in oklab, var(--brand-dark), black 6%);
+  --accent-primary-active: color-mix(in oklab, var(--brand-dark), black 14%);
+  --accent-primary-border: color-mix(in oklab, var(--brand-dark) 45%, #1e1e1e);
+  --accent-primary-subtle: #333333; /* neutral in Dark, as in the Figma kit. Must be set here, or the :root tint above wins */
+
+  --chart-donut-1: var(--brand-dark);
+  --chart-donut-2: color-mix(in oklab, var(--brand-dark) 70%, white);
+  --chart-donut-3: color-mix(in oklab, var(--brand-dark) 45%, white);
+  --chart-donut-4: color-mix(in oklab, var(--brand-dark) 25%, white);
+}
+
+/*
+  Examples
+  Cobalt     --brand: #1d4ed8;  --brand-dark: #2563eb;
+  Orange     --brand: #c2410c;  --brand-dark: #ea580c;
+  Ink        --brand: #1e293b;  --brand-dark: #475569;  --radius-scale: 0.5;
+*/
