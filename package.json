@@ -2,7 +2,7 @@
   "name": "viola-ui-free",
   "version": "1.0.0",
   "private": true,
-  "description": "The free version of Viola UI Code: a Next.js + Tailwind CSS v4 portfolio dashboard and AI copilot for fintech and AI apps, light and dark, built on one dataset.",
+  "description": "Free Next.js + Tailwind CSS v4 starter for fintech and AI apps: a portfolio dashboard and AI copilot, light and dark, built on one dataset. The free version of Viola UI Code.",
   "license": "MIT",
   "engines": {
     "node": ">=20.9"
