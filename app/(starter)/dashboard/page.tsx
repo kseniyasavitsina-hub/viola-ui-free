@@ -7,7 +7,7 @@ import { PortfolioPage } from "@/starter/portfolio-page";
 import { noHoldings, variant } from "@/lib/dataset";
 
 import * as React from "react";
-import { ArrowUpRight, Bell, PanelRight, Info, Minus, MoreVertical, Plus, ReceiptText, Repeat } from "lucide-react";
+import { Bell, PanelRight, Info, Minus, MoreVertical, Plus, ReceiptText, Repeat } from "lucide-react";
 import { Tooltip } from "@/components/viola/tooltip";
 import { ScrollArea } from "@/components/viola/scroll-area";
 import { PortfolioChartCard } from "@/components/viola/cards";
@@ -23,7 +23,6 @@ import { useStarter } from "@/starter/shell";
 import { PageHeader } from "@/starter/page-header";
 import { PortfolioTabs } from "@/starter/portfolio-tabs";
 import { WatchlistRail } from "@/starter/watchlist-rail";
-import { funds, isFund } from "@/lib/funds";
 import { PositionSheet, PriceAlertModal } from "@/starter/holding-dialogs";
 import { useRouter } from "next/navigation";
 
@@ -73,7 +72,7 @@ function DashboardFunded() {
         <section className="flex flex-col overflow-visible rounded-xl border border-border-default bg-bg-surface pb-2">
           <h3 className="px-4 pb-4 pt-5 text-title-card text-text-primary">Holdings</h3>
           <Table caption="Holdings" headerHeight={33} rowHeight={62} rows={d.holdings} rowKey={(h) => h.ticker} activeKey={copilot.highlight}
-            onRowClick={(h) => (isFund(h.ticker) ? router.push(`/fund/${h.ticker}`) : setPanel({ kind: "position", ticker: h.ticker }))} columns={[
+            onRowClick={(h) => setPanel({ kind: "position", ticker: h.ticker })} columns={[
             { key: "i", header: "Instrument", cell: (h) => <CellTwoRow title={h.ticker} subtitle={h.name} /> },
             { key: "s", header: "Position", align: "right", width: 80, cell: (h) => <CellNumber value={num(h.shares, 1)} /> },
             { key: "l", header: "Last", align: "right", width: 80, cell: (h) => <CellNumber value={num(h.last)} /> },
@@ -81,10 +80,9 @@ function DashboardFunded() {
             { key: "v", header: "Market value", align: "right", width: 110, cell: (h) => <CellNumber value={num(h.value)} /> },
             { key: "u", header: "Unrealized P&L", align: "right", width: 110, cell: (h) => <CellNumber pnl value={signed(h.unrealised)} /> },
             { key: "a", header: <span className="sr-only">Actions</span>, align: "center", width: 48, cell: (h) => (
-              // the row opens the fund page or position panel; the menu shouldn't
+              // the row opens the position panel; the menu shouldn't
               <span className="inline-flex" onClick={(e) => e.stopPropagation()}><Menu trigger={(t) => <Button variant="ghost" size="xs" icon={MoreVertical} aria-label={`Actions for ${h.ticker}`} {...t} />} items={[
-                ...(isFund(h.ticker) ? [{ label: "Open fund page", icon: ArrowUpRight, onSelect: () => router.push(`/fund/${h.ticker}`) }] : []),
-                { label: "View position", icon: isFund(h.ticker) ? PanelRight : ArrowUpRight, onSelect: () => setPanel({ kind: "position", ticker: h.ticker }) },
+                { label: "View position", icon: PanelRight, onSelect: () => setPanel({ kind: "position", ticker: h.ticker }) },
                 { label: `Buy ${h.ticker}`, icon: Plus, onSelect: () => openTicket({ ticker: h.ticker, side: "buy" }) },
                 { label: `Sell ${h.ticker}`, icon: Minus, onSelect: () => openTicket({ ticker: h.ticker, side: "sell" }) },
                 "separator",

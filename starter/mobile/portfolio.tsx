@@ -11,7 +11,6 @@ import { Donut, LineChart, donutDot } from "@/components/viola/charts";
 import { toast } from "@/components/viola/toast";
 import { cn } from "@/lib/cn";
 import { dataset as d, eur, eurSigned, num, pct } from "@/lib/dataset";
-import { href } from "@/lib/markets";
 import { value as valueSeries, type Range } from "@/lib/performance";
 import { saveText } from "@/starter/documents";
 import { useStarter } from "@/starter/shell";
@@ -24,7 +23,7 @@ const RANGES: { value: Range; label: string }[] = [{ value: "1y", label: "12 mon
 /** Portfolio — Figma 📱 Mobile › Portfolio (2348:69). */
 export function MobilePortfolio() {
   const router = useRouter();
-  const { openDeposit } = useStarter();
+  const { openDeposit, openTicket } = useStarter();
   const [range, setRange] = React.useState<Range>("1y");
   const [note, setNote] = React.useState(true);
   const s = valueSeries(range);
@@ -63,7 +62,7 @@ export function MobilePortfolio() {
       <MCard title="Holdings" action={<button type="button" onClick={() => router.push("/dashboard/balances")} className="rounded-sm text-label-strong text-text-link outline-none hover:text-accent-primary-hover focus-visible:outline-2 focus-visible:outline-accent-primary">View all</button>}>
         <MList>
           {d.holdings.map((h) => (
-            <MListRow key={h.ticker} href={href(h.ticker)} lead={<Initials ticker={h.ticker} />} title={h.ticker} sub={`${units(h.shares)} · ${fullName[h.ticker] ?? h.name}`}
+            <MListRow key={h.ticker} onClick={() => openTicket({ ticker: h.ticker })} lead={<Initials ticker={h.ticker} />} title={h.ticker} sub={`${units(h.shares)} · ${fullName[h.ticker] ?? h.name}`}
               value={eur(h.value)} valueSub={<span className={tone(h.dayPct)}>{pct(h.dayPct)} today</span>} />
           ))}
         </MList>
@@ -74,6 +73,7 @@ export function MobilePortfolio() {
 
 /** Holdings — Figma 📱 Mobile › Holdings (2348:200). Overview shows allocation and positions; Allocation by asset class; Returns sorted by unrealised P&L. */
 export function MobileHoldings() {
+  const { openTicket } = useStarter();
   const router = useRouter();
   const [tab, setTab] = React.useState<"overview" | "allocation" | "returns">("overview");
   const [q, setQ] = React.useState("");
@@ -111,7 +111,7 @@ export function MobileHoldings() {
         <MCard title="Positions" menu={[{ label: "Export CSV", onSelect: exportCsv }, { label: "Open performance", onSelect: () => router.push("/dashboard/performance") }]}>
           <MList>
             {shown.map((h) => (
-              <MListRow key={h.ticker} href={href(h.ticker)} lead={<Initials ticker={h.ticker} />} title={h.ticker} sub={`${units(h.shares)} · avg ${eur(h.avg)}`}
+              <MListRow key={h.ticker} onClick={() => openTicket({ ticker: h.ticker })} lead={<Initials ticker={h.ticker} />} title={h.ticker} sub={`${units(h.shares)} · avg ${eur(h.avg)}`}
                 value={eur(h.value)} valueSub={<span className={tone(h.unrealised)}>{eurSigned(h.unrealised)} · {pct(h.upct, 1)}</span>} />
             ))}
             {shown.length === 0 && <p className="py-6 text-center text-body-small-regular text-text-secondary">No holdings match “{q}”.</p>}

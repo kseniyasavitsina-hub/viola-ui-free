@@ -39,7 +39,7 @@ export function WatchlistRail({ overlay, onClose }: { overlay?: boolean; onClose
   const custom = others.find((l) => l.id === list);
   const watch = custom ? rows(custom.tickers) : list === "holdings" ? held : rows(fav?.tickers ?? []);
   const crypto = d.markets.filter((m) => m.kind === "crypto");
-  const open = (t: string) => { onClose?.(); if (isFund(t)) router.push(`/fund/${t}`); else openTicket({ ticker: t }); };
+  const open = (t: string) => { onClose?.(); openTicket({ ticker: t }); };
 
   return (
     <ScrollArea as="aside" aria-label="Watchlist and cryptocurrencies" className={overlay ? "h-full w-full bg-bg-surface" : (rail ? "" : "md:hidden ") + "max-md:hidden md:[body[data-side-panel]:not([data-rail-front])_&]:hidden w-full shrink-0 border-t border-border-default bg-bg-surface md:h-dvh md:w-[420px] md:border-l md:border-t-0"} viewportClassName="flex flex-col gap-6 px-6 pb-6 pt-[17px] [&>*]:shrink-0">
