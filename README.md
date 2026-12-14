@@ -1,10 +1,10 @@
 # Viola UI Code · Free
 
-A free Next.js + Tailwind CSS v4 starter for fintech and AI products: a portfolio dashboard and an AI copilot, in light and dark, desktop and mobile.
+The free version of [Viola UI Code](https://violaui.com): a portfolio dashboard and an AI copilot for fintech and AI products, in Next.js and Tailwind CSS v4, light and dark, desktop and mobile.
 
 Every screen reads one typed dataset, so the numbers add up everywhere. The total equals its holdings plus cash, today's P&L equals the sum of the rows, and the AI quotes the same figures as the table next to it.
 
-This is the free version of [Viola UI Code](https://violaui.com), built from the free [Viola UI Fintech Dashboard Kit](https://www.figma.com/community/file/1693591396129990710) on Figma Community.
+It's built from the free [Viola UI Fintech Dashboard Kit](https://www.figma.com/community/file/1693591396129990710) on Figma Community.
 
 ![Viola portfolio dashboard, light](docs/dashboard-light.png)
 ![Viola portfolio dashboard, dark](docs/dashboard-dark.png)
@@ -42,7 +42,7 @@ npm run spacing      # finds spacing classes the theme doesn't define (they prod
 | `components/viola/` | 31 components (Button, Input, Select, Table, Tabs, Modal, Sheet, Sidebar, Menu, Toast, charts, AI panels and more), named and propped like the Figma components |
 | `tokens/` | `tokens.css` (colour tokens, light and dark), `tailwind.v4.css` (the Tailwind theme: spacing, radius, type, shadows), `theme.css` (four values to rebrand) |
 | `lib/dataset.ts` | The one account every screen reads: holdings, cash, orders, markets, AI proposal |
-| `app/`, `starter/` | The starter app |
+| `app/`, `starter/` | The app |
 | `AGENTS.md` | Rules for Claude Code, Cursor and other coding agents working in this project |
 
 ## Six styles in the full version
@@ -84,7 +84,7 @@ Components take every colour, size and radius from the tokens. Style your own sc
 
 The token theme replaces Tailwind's spacing scale with the kit's steps (`1`–`6`, `8`, `12`, plus `0`). Other steps such as `h-10` or `gap-1.5` produce no CSS; use a px value (`h-[40px]`).
 
-## Rules the starter follows
+## Rules the code follows
 
 - Euro only, with the minus sign (−) for negatives and dates like `12 Jun 2026`.
 - Green and red are for profit and loss only. Errors, statuses and charts never use them.
@@ -92,7 +92,7 @@ The token theme replaces Tailwind's spacing scale with the kit's steps (`1`–`6
 
 ## Before you build a real app on this
 
-The starter runs without a back end, so a few things that belong on a server are faked in the browser. They're marked "demo only" in the code:
+The app runs without a back end, so a few things that belong on a server are faked in the browser. They're marked "demo only" in the code:
 
 - **Permissions** aren't checked anywhere: the demo lets anyone trade, deposit and withdraw. Check verification and permissions on your server for every order, transfer and account request.
 - **Account data** comes from a fixture (`lib/dataset.ts`), not an API.
