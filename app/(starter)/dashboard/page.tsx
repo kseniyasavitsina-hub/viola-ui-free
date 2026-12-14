@@ -7,7 +7,7 @@ import { PortfolioPage } from "@/starter/portfolio-page";
 import { noHoldings, variant } from "@/lib/dataset";
 
 import * as React from "react";
-import { ArrowUpRight, Bell, CircleAlert, RefreshCw, PanelRight, Info, Minus, MoreVertical, Plus, ReceiptText, Repeat } from "lucide-react";
+import { ArrowUpRight, Bell, PanelRight, Info, Minus, MoreVertical, Plus, ReceiptText, Repeat } from "lucide-react";
 import { Tooltip } from "@/components/viola/tooltip";
 import { ScrollArea } from "@/components/viola/scroll-area";
 import { PortfolioChartCard } from "@/components/viola/cards";
@@ -60,9 +60,7 @@ function DashboardFunded() {
         <PageHeader title="Portfolio" />
         <PortfolioTabs />
 
-        <CardState>
   <PortfolioChartCard total={eur(p.total)} dayChange={pct(p.day.pct)} dayPnl={eurSigned(p.day.pnl)} data={chartData} lastPointLabel={d.performance.tooltip.label} activeIndex="last" showDates />
-        </CardState>
 
         {insights && (
           <InsightsStrip onDismiss={() => setInsights(false)} source={`From your Viola holdings, orders and plans · prices ${d.asOf.prices}, ${d.asOf.label}.`} insights={[
@@ -128,32 +126,6 @@ function DashboardFunded() {
       </ScrollArea>
 
       <WatchlistRail />
-    </div>
-  );
-}
-
-/**
- * Card-level states (Figma 🖥️ States › Error — Total balance failed to load 2546:1762, Inline refresh — Stale card 2545:2221):
- * a failed card says so and retries on its own; a stale one dims with "Updated 2 min ago · refreshing" until fresh.
- * The rest of the page stays usable.
- */
-function CardState({ children }: { children: React.ReactNode }) {
-  const { demo, setDemo } = useStarter();
-  const [retrying, setRetrying] = React.useState(false);
-  React.useEffect(() => { if (!demo.stale) return; const t = setTimeout(() => setDemo({ stale: false }), 3000); return () => clearTimeout(t); }, [demo.stale, setDemo]);
-  if (demo.cardError) return (
-    <section className="flex min-h-[360px] flex-col items-center justify-center gap-2 rounded-xl border border-border-default bg-bg-surface p-6 text-center">
-      <span className="inline-flex size-[36px] items-center justify-center rounded-full bg-semantic-negative-subtle text-semantic-negative"><CircleAlert size={16} aria-hidden /></span>
-      <span className="text-label-strong text-text-primary">Total balance didn&apos;t load</span>
-      <span className="max-w-[320px] text-caption-default text-text-secondary">We couldn&apos;t reach the pricing service. Everything else on this page is up to date.</span>
-      <Button size="sm" variant="secondary" iconLeft={RefreshCw} disabled={retrying} className="mt-2" onClick={() => { setRetrying(true); setTimeout(() => { setRetrying(false); setDemo({ cardError: false }); }, 900); }}>{retrying ? "Retrying…" : "Retry"}</Button>
-    </section>
-  );
-  if (!demo.stale) return <>{children}</>;
-  return (
-    <div className="relative" aria-busy="true">
-      <div className="pointer-events-none opacity-60">{children}</div>
-      <span role="status" className="absolute right-5 top-5 inline-flex items-center gap-2 rounded-full border border-border-default bg-bg-surface px-3 py-1 text-caption-medium text-text-secondary"><RefreshCw size={12} className="animate-spin" aria-hidden />Updated 2 min ago · refreshing</span>
     </div>
   );
 }

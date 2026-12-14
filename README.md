@@ -35,7 +35,7 @@ npm run spacing      # finds spacing classes the theme doesn't define (they prod
 | `/dashboard` | Portfolio chart (Value / Performance against the S&P 500; 7D · MTD · YTD · 1Y · All), AI insights, holdings with row menus, cash by currency with a Convert to EUR modal, and a watchlist rail (Favorites and Cryptocurrencies) |
 | `/assistant` | Ask Viola full page: an AI copilot that answers from the account's data, cites its sources and proposes trades you review before anything runs |
 | Everywhere | Sidebar (⌘B to collapse), mobile nav under 768 px, ⌘K search, Ask Viola side panel, order ticket, deposit and withdraw panels, notifications, toasts, light and dark mode |
-| Demo states | Funded, new-customer and cash-only accounts, verification states, slow loading (skeletons), connection lost, a card failing to load, stale data, session expired and 404. Open them from **Demo states** at the bottom of the sidebar |
+| Demo states | Funded, new-customer and cash-only accounts, and slow loading (skeletons). Open them from **Demo states** at the bottom of the sidebar |
 
 | Folder | What it holds |
 |---|---|
@@ -56,6 +56,7 @@ Links to screens that aren't in the free version open a page that says what the 
 | Portfolio tabs: Performance, Balances, Income, Recurring, News, Insights | | ✓ |
 | Markets, Trade, fund pages, Transfers, Documents, Settings | | ✓ |
 | Sign in, sign up, two-step verification, onboarding | | ✓ |
+| Error, offline, stale-data, session-expired and verification states | | ✓ |
 | Dashboard examples and five restyles (Graphite, Onyx, Iris, Paper & Ink, Midnight) | | ✓ |
 | Licence | MIT | Viola UI Code licence |
 
@@ -84,7 +85,7 @@ The token theme replaces Tailwind's spacing scale with the kit's steps (`1`–`6
 
 The starter runs without a back end, so a few things that belong on a server are faked in the browser. They're marked "demo only" in the code:
 
-- **Account verification** (`viola-kyc` in `localStorage`, `lib/kyc.ts`) is a demo switch that unlocks trading and withdrawals in the UI. Anyone can change it. Check verification and permissions on your server for every order, transfer and account request.
+- **Permissions** aren't checked anywhere: the demo lets anyone trade, deposit and withdraw. Check verification and permissions on your server for every order, transfer and account request.
 - **Account data** comes from a fixture (`lib/dataset.ts`), not an API.
 - **Personal data** never belongs in browser storage. Send it to your server.
 

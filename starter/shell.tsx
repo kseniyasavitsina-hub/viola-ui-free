@@ -2,13 +2,13 @@
 
 import * as React from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { Bell, UserRound, LayoutDashboard, LogOut, Palette, ArrowLeftRight, ChartNoAxesColumn, CircleAlert, ClipboardList, Columns2, LogIn, UserPlus, Construction, Copy, FlaskConical, Loader, LockKeyhole, MapPinOff, RefreshCw, Unplug, MoveHorizontal, SquarePen, Wifi, WifiOff, FileText, LineChart, Moon, PanelLeftClose, PanelLeftOpen, PieChart, Settings, Sparkle, Sun, TrendingUp } from "lucide-react";
+import { Bell, LogOut, ArrowLeftRight, ChartNoAxesColumn, Copy, FlaskConical, Loader, MoveHorizontal, SquarePen, Wifi, WifiOff, FileText, LineChart, Moon, PanelLeftClose, PanelLeftOpen, PieChart, Settings, Sparkle, Sun, TrendingUp } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { Sidebar, type SidebarItem } from "@/components/viola/sidebar";
 import { MobileNav } from "@/components/viola/mobile-nav";
 import { Button } from "@/components/viola/button";
 import { Menu } from "@/components/viola/menu";
-import { ConnectionBanner, KycBanner, RouteSkeleton, SessionExpiredModal } from "./states";
+import { RouteSkeleton } from "./states";
 import { Avatar } from "@/components/viola/avatar";
 import { Toaster, toast } from "@/components/viola/toast";
 import { CommandPalette, useCommandPaletteShortcut } from "@/components/viola/command-palette";
@@ -16,7 +16,6 @@ import { ChatLauncher, ChatPanel, type ChatMessage } from "@/components/viola/ai
 import { applyVariant, type Variant, dataset as d, eur, pct } from "@/lib/dataset";
 import { OrderTicketPanel, type PlacedOrder, type TicketPreset } from "./order-ticket";
 import { ConvertCashModal } from "./convert-cash";
-import { setKyc, useKyc, type Kyc } from "@/lib/kyc";
 import { NotificationsPanel, useUnreadCount } from "./notifications";
 import { WatchlistRail } from "./watchlist-rail";
 import { Activity, Eye, Feather, Flower2, Gauge, Gem, Globe, House, LayoutGrid, MoonStar, PanelsTopLeft, PencilLine, type LucideIcon } from "lucide-react";
@@ -75,7 +74,7 @@ type Ctx = {
   openWatchlist: () => void;
   toggleRail: () => void;
   railFront: boolean;
-  /** Demo states (kit review): slow loading, connection lost, card failed / stale data. */
+  /** Demo states (kit review): slow loading. */
   demo: Demo;
   setDemo: (patch: Partial<Demo>) => void;
   /** Orders placed in this session (ORD-1064 onwards), shared by the ticket panel, Trade and Orders. */
@@ -85,8 +84,8 @@ type Ctx = {
 };
 export type Alert = (typeof d.alerts)[number];
 export type Watchlist = { id: string; name: string; tickers: string[] };
-const StarterContext = React.createContext<Ctx>({ openTicket: () => {}, ticket: null, dark: false, mobile: false, cash: { eur: 0, usd: 0, converted: false }, openConvert: () => {}, plans: [], setPlans: () => {}, ask: () => {}, w8ben: false, openW8ben: () => {}, signW8ben: () => {}, twoStep: false, setTwoStep: () => {}, openDeposit: () => {}, openWithdraw: () => {}, favorites: [], toggleFavorite: () => {}, copilot: null as unknown as Copilot, setChat: () => {}, alerts: [], setAlerts: () => {}, lists: [], setLists: () => {}, rail: true, setRail: () => {}, openWatchlist: () => {}, toggleRail: () => {}, railFront: false, placed: [], onPlaced: () => {}, updatePlaced: () => {}, demo: { slow: false, offline: false, cardError: false, stale: false }, setDemo: () => {} });
-export type Demo = { slow: boolean; offline: boolean; cardError: boolean; stale: boolean };
+const StarterContext = React.createContext<Ctx>({ openTicket: () => {}, ticket: null, dark: false, mobile: false, cash: { eur: 0, usd: 0, converted: false }, openConvert: () => {}, plans: [], setPlans: () => {}, ask: () => {}, w8ben: false, openW8ben: () => {}, signW8ben: () => {}, twoStep: false, setTwoStep: () => {}, openDeposit: () => {}, openWithdraw: () => {}, favorites: [], toggleFavorite: () => {}, copilot: null as unknown as Copilot, setChat: () => {}, alerts: [], setAlerts: () => {}, lists: [], setLists: () => {}, rail: true, setRail: () => {}, openWatchlist: () => {}, toggleRail: () => {}, railFront: false, placed: [], onPlaced: () => {}, updatePlaced: () => {}, demo: { slow: false }, setDemo: () => {} });
+export type Demo = { slow: boolean };
 export const useStarter = () => React.useContext(StarterContext);
 
 // The Figma sidebar: Portfolio, Markets, Trade, Transfers, Documents, Settings. Trade opens the order ticket.
@@ -193,9 +192,8 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
   const openConvert = React.useCallback(() => setConvert(true), []);
   const [w8ben, setW8ben] = React.useState(false);
   const [twoStep, setTwoStep] = React.useState(false);
-  const [demo, setDemoState] = React.useState<Demo>({ slow: false, offline: false, cardError: false, stale: false });
+  const [demo, setDemoState] = React.useState<Demo>({ slow: false });
   const setDemo = React.useCallback((patch: Partial<Demo>) => setDemoState((x) => ({ ...x, ...patch })), []);
-  const [expired, setExpired] = React.useState(false);
   // Slow loading: every page change shows the page's skeleton first (Figma States › Skeleton).
   const [loading, setLoading] = React.useState(false);
   React.useEffect(() => { if (!demo.slow) return; setLoading(true); const t = setTimeout(() => setLoading(false), 1500); return () => clearTimeout(t); }, [path, demo.slow]);
@@ -216,17 +214,10 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
   const [signedOut, setSignedOut] = React.useState(false);
   const pendingTransfers = d.ledger.entries.filter((e) => e.status === "pending").length;
   const unread = useUnreadCount(w8ben);
-  // Until the account is approved, trading and withdrawals stay locked (Figma › KYC pending — Status).
-  const kyc = useKyc();
-  const blocked = React.useCallback((what: string) => {
-    if (kyc === "verified") return false;
-    toast({ tone: "warning", title: kyc === "rejected" ? `${what} aren’t available` : `${what} unlock after approval`, description: kyc === "rejected" ? "We couldn’t open your account. Your deposit is on its way back." : "We’re still verifying your account, usually within 1 business day.", action: { label: "View status", onClick: () => router.push("/settings/verification") } });
-    return true;
-  }, [kyc, router]);
   const openW8ben = React.useCallback(() => setDialog("w8ben"), []);
   // one side panel at a time: Deposit / Withdraw replace an open order ticket (and the other way round)
-  const openDeposit = React.useCallback(() => { if (kyc === "rejected") { blocked("Deposits"); return; } setTicket((t) => ({ ...t, open: false })); setDialog("deposit"); }, [kyc, blocked]);
-  const openWithdraw = React.useCallback(() => { if (blocked("Withdrawals")) return; setTicket((t) => ({ ...t, open: false })); setDialog("withdraw"); }, [blocked]);
+  const openDeposit = React.useCallback(() => { setTicket((t) => ({ ...t, open: false })); setDialog("deposit"); }, []);
+  const openWithdraw = React.useCallback(() => { setTicket((t) => ({ ...t, open: false })); setDialog("withdraw"); }, []);
   const [alerts, setAlerts] = React.useState<Alert[]>(() => [...d.alerts]);
   const [lists, setLists] = React.useState<Watchlist[]>(() => [
     { id: "fav", name: "Favorites", tickers: d.markets.filter((m) => m.kind === "stock").map((m) => m.ticker) },
@@ -274,7 +265,7 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
     el.style.colorScheme = dark ? "dark" : "light";
   }, [dark]);
   const toggleTheme = () => setDark((v) => { try { localStorage.setItem("viola-theme", v ? "light" : "dark"); } catch {} return !v; });
-  const openTicket = React.useCallback((p: TicketPreset = {}) => { if (blocked("Buying and selling")) return; setDialog((x) => (x === "deposit" || x === "withdraw" ? null : x)); setTicket({ open: true, preset: { ...p } }); }, [blocked]);
+  const openTicket = React.useCallback((p: TicketPreset = {}) => { setDialog((x) => (x === "deposit" || x === "withdraw" ? null : x)); setTicket({ open: true, preset: { ...p } }); }, []);
   const [placed, setPlaced] = React.useState<PlacedOrder[]>([]);
   // Ask Viola starts at the order ticket's 420 px; drag its left edge (or use the arrow keys on it) for 360–720 px, remembered
   const [chatW, setChatW] = React.useState(420);
@@ -298,7 +289,7 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
   const send = copilot.send;
   const ask = (q?: string) => { setChat(true); if (q) send(q); };
 
-  // Signing out (sidebar, session expired) leaves the app for the sign-in screen.
+  // Signing out leaves the app for the sign-in screen.
   React.useEffect(() => { if (signedOut) router.replace("/sign-in"); }, [signedOut, router]);
   if (signedOut) return null;
 
@@ -308,11 +299,11 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
         {!mobile && (
           <div className="sticky top-0 h-dvh shrink-0">
             <Sidebar className="h-full" items={NAV} value={current} onValueChange={go} collapsed={collapsed} onCollapsedChange={setCollapsed} onSearch={() => setSearch(true)}
-              account={{ id: `${d.account.id} · Cash`, total: eur(d.portfolio.total), change: kyc === "rejected" ? "Refund on the way" : variant === "new" ? "No money added yet" : variant === "cash" ? "Cash · not invested yet" : `${pct(d.portfolio.day.pct)} today`, changeTone: variant === "funded" && kyc !== "rejected" ? "positive" : "neutral" }}
+              account={{ id: `${d.account.id} · Cash`, total: eur(d.portfolio.total), change: variant === "new" ? "No money added yet" : variant === "cash" ? "Cash · not invested yet" : `${pct(d.portfolio.day.pct)} today`, changeTone: variant === "funded" ? "positive" : "neutral" }}
               user={{ ...d.account.customer }}
               theme={{ dark, onToggle: toggleTheme }}
               onSignOut={() => setDialog("signout")}
-              stylesTrailing={<DemoStateMenu compact={collapsed ? "icon" : "row"} variant={variant} demo={demo} setDemo={setDemo} onExpire={() => setExpired(true)} />} />
+              stylesTrailing={<DemoStateMenu compact={collapsed ? "icon" : "row"} variant={variant} demo={demo} setDemo={setDemo} />} />
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col">
@@ -326,8 +317,6 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
           )}
           <main className="relative flex min-w-0 flex-1 flex-col">
             <div ref={banners} className="shrink-0">
-              {demo.offline && <ConnectionBanner onRetry={() => setDemo({ offline: false })} />}
-              {kyc !== "verified" && (path === "/dashboard" || path.startsWith("/trade")) && <KycBanner state={kyc} trade={path.startsWith("/trade")} />}
             </div>
             <div className="relative flex min-h-0 min-w-0 flex-1">{loading ? <RouteSkeleton path={path} /> : children}</div>
           </main>
@@ -371,7 +360,7 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
           <div className="fixed bottom-6 right-6 z-30 [body[data-side-panel]_&]:hidden"><ChatLauncher onClick={() => setChat(true)} /></div>
         )}
         {/* Kit-only demo states, kept out of the product UI: a small pill at the bottom centre */}
-        {mobile && !menu && <div className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 [body[data-side-panel]_&]:hidden"><DemoStateMenu variant={variant} demo={demo} setDemo={setDemo} onExpire={() => setExpired(true)} /></div>}
+        {mobile && !menu && <div className="fixed bottom-4 left-1/2 z-30 -translate-x-1/2 [body[data-side-panel]_&]:hidden"><DemoStateMenu variant={variant} demo={demo} setDemo={setDemo} /></div>}
         <NotificationsPanel />
         <DepositModal open={dialog === "deposit"} onOpenChange={(o) => setDialog(o ? "deposit" : null)} />
         <WithdrawModal open={dialog === "withdraw"} onOpenChange={(o) => setDialog(o ? "withdraw" : null)} />
@@ -385,7 +374,6 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
           { label: "Pages", items: NAV.filter((n) => n.href).map((n) => ({ id: n.value, title: n.label, icon: n.icon, onSelect: () => go(n.value) })) },
           { label: "Actions", items: [{ id: "trade", title: "Place a trade", icon: TrendingUp, onSelect: () => openTicket() }, { id: "ask", title: "Ask Viola", icon: Sparkle, onSelect: () => setChat(true) }, { id: "theme", title: dark ? "Light mode" : "Dark mode", icon: dark ? Sun : Moon, onSelect: toggleTheme }, { id: "sidebar", title: collapsed ? "Expand sidebar" : "Collapse sidebar", icon: collapsed ? PanelLeftOpen : PanelLeftClose, onSelect: () => setCollapsed(!collapsed) }] },
         ]} />
-        <SessionExpiredModal open={expired} ticket={path.startsWith("/trade") || ticket.open} onSignIn={() => { setExpired(false); toast({ tone: "success", title: "Signed in again", description: "You're back where you left off." }); }} onSignOut={() => { setExpired(false); setSignedOut(true); }} />
         <Toaster />
       </div>
     </StarterContext.Provider>
@@ -395,11 +383,8 @@ function Shell({ children, variant }: { children: React.ReactNode; variant: Vari
 /** Demo states (kit review): switch the account variant. Saved, then the page reloads so every screen starts clean. */
 const VARIANT_LABEL: Record<Variant, string> = { funded: "Funded account", new: "New customer", cash: "Cash only" };
 export function setDemoVariant(v: Variant) { try { localStorage.setItem("viola-variant", v); } catch {} const u = new URL(window.location.href); u.searchParams.delete("state"); window.location.replace(u.toString()); }
-const KYC_LABEL: Record<Kyc, string> = { verified: "Verification: approved", pending: "Verification: in review", info: "Verification: action needed", rejected: "Verification: not approved" };
 
-function DemoStateMenu({ variant, demo, setDemo, onExpire, compact }: { variant: Variant; demo: Demo; setDemo: (p: Partial<Demo>) => void; onExpire: () => void; /** Sidebar versions: "row" = full-width dashed button under the styles, "icon" = collapsed sidebar. */ compact?: "row" | "icon" }) {
-  const router = useRouter();
-  const kyc = useKyc();
+function DemoStateMenu({ variant, demo, setDemo, compact }: { variant: Variant; demo: Demo; setDemo: (p: Partial<Demo>) => void; /** Sidebar versions: "row" = full-width dashed button under the styles, "icon" = collapsed sidebar. */ compact?: "row" | "icon" }) {
   return (
     <Menu width={264} align="start" block={compact === "row"} trigger={(t) => compact ? (
       <button type="button" aria-label={`Demo states (kit only): ${VARIANT_LABEL[variant]}`} title="Demo states — part of the kit, not the product" {...t}
@@ -410,15 +395,7 @@ function DemoStateMenu({ variant, demo, setDemo, onExpire, compact }: { variant:
       items={[
         ...(Object.keys(VARIANT_LABEL) as Variant[]).map((v) => ({ label: VARIANT_LABEL[v], meta: v === "funded" ? "€48,203.11" : v === "cash" ? "€1,000.00" : "€0.00", checked: v === variant, onSelect: () => v !== variant && setDemoVariant(v) })),
         "separator",
-        ...(Object.keys(KYC_LABEL) as Kyc[]).map((k) => ({ label: KYC_LABEL[k], checked: k === kyc, onSelect: () => { setKyc(k); router.push("/dashboard"); } })),
-        "separator",
         { label: "Slow loading (skeletons)", icon: Loader, checked: demo.slow, onSelect: () => { setDemo({ slow: !demo.slow }); if (!demo.slow) toast({ title: "Slow loading on", description: "Each page shows its skeleton for 1.5 s." }); } },
-        { label: "Connection lost", icon: WifiOff, checked: demo.offline, onSelect: () => setDemo({ offline: !demo.offline }) },
-        { label: "Total balance failed to load", icon: CircleAlert, checked: demo.cardError, onSelect: () => { setDemo({ cardError: !demo.cardError, stale: false }); router.push("/dashboard"); } },
-        { label: "Stale data, refreshing", icon: RefreshCw, checked: demo.stale, onSelect: () => { setDemo({ stale: !demo.stale, cardError: false }); router.push("/dashboard"); } },
-        { label: "Session expired", icon: LockKeyhole, onSelect: onExpire },
-        "separator",
-        { label: "Page not found (404)", icon: MapPinOff, onSelect: () => router.push("/this-page-moved") },
       ]} />
   );
 }

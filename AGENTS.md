@@ -74,7 +74,7 @@ Figures an AI surface quotes must match the rest of the screen: pass them from t
 This is a front-end starter: everything the demo needs lives in the browser. Two patterns here are demo-only — don't ship them:
 
 - **Personal data never goes in browser storage.** In a real app, send personal details to your server over HTTPS and keep nothing personal in `localStorage` or `sessionStorage` — any script running on the page can read them. What this starter keeps in `localStorage` is UI only: theme, sidebar, chat width, demo account variant, notification preferences.
-- **Permissions are decided on the server.** Whether an account is verified — and so whether trading and withdrawals are unlocked — comes from a demo switch in `localStorage` (`viola-kyc`, set from the Demo menu). Anyone can change it in the browser. The UI may hide or lock a button, but your server must check verification, limits and ownership on every request that places an order, moves money or reads account data, and must never trust a flag the browser sends.
+- **Permissions are decided on the server.** The demo lets anyone trade and move money. The UI may hide or lock a button, but your server must check verification, limits and ownership on every request that places an order, moves money or reads account data, and must never trust a flag the browser sends.
 - The same goes for the account figures: the dataset in `lib/dataset.ts` is a fixture. Real balances, orders and statements come from your back end.
 
 ## Check your work
