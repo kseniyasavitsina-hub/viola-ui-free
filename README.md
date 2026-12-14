@@ -45,6 +45,14 @@ npm run spacing      # finds spacing classes the theme doesn't define (they prod
 | `app/`, `starter/` | The starter app |
 | `AGENTS.md` | Rules for Claude Code, Cursor and other coding agents working in this project |
 
+## Six styles in the full version
+
+The full [Viola UI Code](https://violaui.com) restyles the whole app with one setting: Original, Graphite, Onyx, Iris, Paper & Ink and Midnight. Each comes in light and dark, and each style draws its own hero chart. Every screen and figure stays the same.
+
+![The Viola dashboard in six styles: Original, Graphite, Onyx, Iris, Paper & Ink and Midnight](docs/styles.png)
+
+This free version ships the Original style. To rebrand it, change the four values in `tokens/theme.css`.
+
 ## Free and full version
 
 Links to screens that aren't in the free version open a page that says what the screen holds, so every link and menu item still goes somewhere.
@@ -57,7 +65,8 @@ Links to screens that aren't in the free version open a page that says what the 
 | Markets, Trade, fund pages, Transfers, Documents, Settings | | ✓ |
 | Sign in, sign up, two-step verification, onboarding | | ✓ |
 | Error, offline, stale-data, session-expired and verification states | | ✓ |
-| Dashboard examples and five restyles (Graphite, Onyx, Iris, Paper & Ink, Midnight) | | ✓ |
+| Five more styles (Graphite, Onyx, Iris, Paper & Ink, Midnight), light and dark | | ✓ |
+| Dashboard examples | | ✓ |
 | Licence | MIT | Viola UI Code licence |
 
 ## Use the components in your own app
